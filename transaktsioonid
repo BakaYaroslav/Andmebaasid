@@ -157,8 +157,8 @@ AS
 BEGIN
  BEGIN TRY
 BEGIN TRANSACTION
-        UPDATE tblLadu SET Saldo = Saldo + 1000 WHERE KontoId = 1 AND KliendiNr = 201; 
-        UPDATE tblTellimus SET Saldo = Saldo - 1000 WHERE KontoId = 1 AND KliendiNr = 201; 
+        UPDATE tblLadu SET Kogus = Kogus + 100 WHERE ToodeId = 1; 
+        UPDATE tblTellimus SET Kogus = Kogus - 0 WHERE ToodeId = 1; 
         COMMIT TRANSACTION;
         PRINT 'Transaction Commited'
     END TRY
@@ -168,4 +168,13 @@ BEGIN TRANSACTION
     END CATCH
 END;
 
+SELECT * FROM tblLadu;
+ SELECT * FROM tblTellimus
+
 EXEC tellimuseloomine;
+
+UPDATE tblLadu SET Kogus = Kogus + 100 WHERE ToodeId = 1; 
+ UPDATE tblTellimus SET Kogus = Kogus - 100 WHERE ToodeId = 1; 
+
+ SELECT * FROM tblLadu;
+ SELECT * FROM tblTellimus
