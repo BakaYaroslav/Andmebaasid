@@ -1,0 +1,171 @@
+create database transaction_video
+-- OSA 1 (VIDEO)
+-- tblMailingAddress tabel
+CREATE TABLE tblMailingAddress (
+    AddressId INT NOT NULL PRIMARY KEY,
+    EmployeeNumber INT,
+    HouseNumber NVARCHAR(50),
+    StreetAddress NVARCHAR(50),
+    City NVARCHAR(10),
+    PostalCode NVARCHAR(50)
+);
+
+--tblPhysicalAddress tabel
+CREATE TABLE tblPhysicalAddress (
+    AddressId INT NOT NULL PRIMARY KEY,
+    EmployeeNumber INT,
+    HouseNumber NVARCHAR(50),
+    StreetAddress NVARCHAR(50),
+    City NVARCHAR(10),
+    PostalCode NVARCHAR(50)
+);
+
+INSERT INTO tblMailingAddress (AddressId, EmployeeNumber, HouseNumber, StreetAddress, City, PostalCode)
+VALUES (1, 101, '#10', 'King Street', 'Londoon', 'CR27DW');
+
+INSERT INTO tblPhysicalAddress (AddressId, EmployeeNumber, HouseNumber, StreetAddress, City, PostalCode)
+VALUES (1, 101, '#10', 'King Street', 'Londoon', 'CR27DW');
+
+
+SELECT * FROM tblMailingAddress;
+SELECT * FROM tblPhysicalAddress;
+
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED
+
+
+CREATE PROCEDURE spUpdateAddress
+AS 
+BEGIN
+ BEGIN TRY
+BEGIN TRANSACTION
+        UPDATE tblMailingAddress SET City = 'LONDON1' WHERE AddressId = 1 AND EmployeeNumber= 101; 
+        UPDATE tblPhysicalAddress SET City = 'LONDON LONDON' WHERE AddressId = 1 AND EmployeeNumber= 101; 
+        COMMIT TRANSACTION;
+        PRINT 'Transaction Commited'
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION
+        PRINT 'Transation Rolled Back'
+    END CATCH
+END;
+
+DROP PROCEDURE spUpdateAddress;
+
+-- kontroll imla TRANSACTION
+UPDATE tblMailingAddress SET City = 'LONDON1' WHERE AddressId = 1 AND EmployeeNumber = 101;
+UPDATE tblPhysicalAddress SET City = 'LONDON LONDON' WHERE AddressId = 1 AND EmployeeNumber = 101;
+
+SELECT * FROM tblMailingAddress;
+SELECT * FROM tblPhysicalAddress;
+
+-- OSA 2
+CREATE TABLE tblArveldusarve (
+    KontoId INT NOT NULL PRIMARY KEY,
+    KliendiNr INT,
+    Omanik NVARCHAR(30),
+    Saldo DECIMAL(10, 2) CHECK (Saldo >= 0) -- ei saa olla vähem kui 0
+);
+
+CREATE TABLE tblHoiusarve (
+    KontoId INT NOT NULL PRIMARY KEY,
+    KliendiNr INT,
+    Omanik NVARCHAR(30),
+    Saldo DECIMAL(10, 2) CHECK (Saldo >= 0) -- ei saa olla vähem kui 0
+);
+
+INSERT INTO tblArveldusarve (KontoId, KliendiNr, Omanik, Saldo)
+VALUES (1, 201, N'Mari Maasikas', 500.00);
+
+INSERT INTO tblHoiusarve (KontoId, KliendiNr, Omanik, Saldo)
+VALUES (1, 201, N'Mari Maasikas', 1000.00);
+
+SELECT * FROM tblArveldusarve;
+SELECT * FROM tblHoiusarve;
+
+CREATE PROCEDURE spUlekanne
+AS 
+BEGIN
+ BEGIN TRY
+BEGIN TRANSACTION
+        UPDATE tblArveldusarve SET Saldo = Saldo + 200 WHERE KontoId = 1 AND KliendiNr = 201; 
+        UPDATE tblHoiusarve SET Saldo = Saldo - 200 WHERE KontoId = 1 AND KliendiNr = 201; 
+        COMMIT TRANSACTION;
+        PRINT 'Transaction Commited'
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION
+        PRINT 'Transation Rolled Back'
+    END CATCH
+END;
+
+SELECT * FROM tblArveldusarve;
+SELECT * FROM tblHoiusarve;
+
+ALTER PROCEDURE spUlekanne
+AS 
+BEGIN
+ BEGIN TRY
+BEGIN TRANSACTION
+        UPDATE tblArveldusarve SET Saldo = Saldo + 1000 WHERE KontoId = 1 AND KliendiNr = 201; 
+        UPDATE tblHoiusarve SET Saldo = Saldo - 1000 WHERE KontoId = 1 AND KliendiNr = 201; 
+        COMMIT TRANSACTION;
+        PRINT 'Transaction Commited'
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION
+        PRINT 'Transation Rolled Back'
+    END CATCH
+END;
+
+EXEC spUlekanne;
+
+
+UPDATE tblArveldusarve SET Saldo = Saldo + 1000 WHERE KontoId = 1 AND KliendiNr = 201; 
+UPDATE tblHoiusarve SET Saldo = Saldo - 1000 WHERE KontoId = 1 AND KliendiNr = 201; 
+SELECT * FROM tblArveldusarve;
+SELECT * FROM tblHoiusarve;
+
+
+DROP PROCEDURE spUlekanne;
+
+
+-- OSA 3 OMA TABELID - EI OLE VALMIS
+CREATE TABLE tblLadu (
+    ToodeId INT NOT NULL PRIMARY KEY,
+    Nimetus VARCHAR(50),
+    Kogus INT CHECK (Kogus >= 0)
+);
+
+CREATE TABLE tblTellimus (
+    TellimusId INT NOT NULL PRIMARY KEY,
+    ToodeId INT,
+    KliendiNimi VARCHAR(50),
+    Kogus INT CHECK (Kogus >= 0)
+);
+
+INSERT INTO tblLadu (ToodeId, Nimetus, Kogus)
+VALUES (1, 'Sülearvuti', 5);
+
+INSERT INTO tblTellimus (TellimusId, ToodeId, KliendiNimi, Kogus)
+VALUES (101, 1, 'Jaan Tamm', 1);
+
+SELECT * FROM tblLadu;
+SELECT * FROM tblTellimus;
+
+ALTER PROCEDURE tellimuseloomine
+AS 
+BEGIN
+ BEGIN TRY
+BEGIN TRANSACTION
+        UPDATE tblLadu SET Saldo = Saldo + 1000 WHERE KontoId = 1 AND KliendiNr = 201; 
+        UPDATE tblTellimus SET Saldo = Saldo - 1000 WHERE KontoId = 1 AND KliendiNr = 201; 
+        COMMIT TRANSACTION;
+        PRINT 'Transaction Commited'
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION
+        PRINT 'Transation Rolled Back'
+    END CATCH
+END;
+
+EXEC tellimuseloomine;
